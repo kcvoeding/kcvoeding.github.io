@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Eiwitcalculator – Kniecare</title>
+<meta name="claude:search" content="Eiwitcalculator voor fysiotherapiepatiënten met knieklachten. Bereken hoeveel eiwit je per dag en per maaltijd nodig hebt, bekijk een lijst met eiwitrijke producten en laat een voorbeelddag met ontbijt, lunch, avondeten en tussendoortjes maken. Blauwe, eenvoudige mobiele pagina.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f1f6f9;--card:#fff;--tx:#12234f;--mu:#46587f;--ac:#213f98;--on:#fff;--te:#3bb5b0;--tt:#e3f3f3;--ln:#d0dce6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1630;--card:#141f42;--tx:#e8eefb;--mu:#a5b4d6;--ac:#8fa8ff;--on:#0d1630;--tt:#17335a;--ln:#28345c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1630;--card:#141f42;--tx:#e8eefb;--mu:#a5b4d6;--ac:#8fa8ff;--on:#0d1630;--tt:#17335a;--ln:#28345c;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:0 16px 40px}
+.top{height:8px;background:var(--te);margin:0 -16px 20px}
+h1{font-size:1.5rem;margin:0 0 4px;color:var(--ac)}h2{font-size:1.1rem;margin:0 0 10px}
+p.s{color:var(--mu);margin:0 0 18px}
+.c{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx)}
+.big{font-size:2rem;font-weight:700;color:var(--ac)}
+.r{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln)}.r:last-child{border:0}
+.sm{font-size:.85rem;color:var(--mu)}
+.wrap{overflow-x:auto}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 16px;background:var(--ac);color:var(--on);width:100%;min-height:44px;cursor:pointer}
+.mh{display:flex;justify-content:space-between;align-items:baseline;border-left:5px solid var(--te);padding-left:10px;margin:14px 0 4px}
+.mh b{font-size:1.05rem}.mh span{color:var(--mu);font-size:.9rem}
+ul{margin:0;padding-left:22px}li{margin:2px 0}
+.tot{background:var(--tt);border-radius:10px;padding:10px 12px;margin:14px 0 12px;font-weight:600}
+</style></head><body><main>
+<div class="top"></div>
+<h1>Eiwitcalculator</h1>
+<p class="s">Kniecare · hoeveel eiwit heb jij nodig voor herstel en spieropbouw?</p>
+<div class="c">
+<label for="w">Lichaamsgewicht (kg)</label>
+<input id="w" type="number" inputmode="decimal" min="30" max="250" placeholder="bijv. 80">
+<label for="g">Jouw situatie</label>
+<select id="g">
+<option value="1.0,1.2">Basis / onderhoud</option>
+<option value="1.2,1.5">65+ of artrose</option>
+<option value="1.4,1.6" selected>Herstel na blessure of operatie</option>
+<option value="1.6,2.0">Actief opbouwen van kracht (bijv. VKB-revalidatie)</option>
+</select>
+</div>
+<div class="c" id="o" hidden>
+<h2>Jouw dagdoel</h2>
+<div class="big" id="d"></div>
+<div class="sm" id="dn"></div>
+<div class="r" style="margin-top:10px"><span>Per maaltijd (3–4 momenten)</span><b id="m"></b></div>
+<p class="sm">Verdeel eiwit over de dag. Per moment is ongeveer 0,3–0,4 g per kg lichaamsgewicht (minimaal ±20–25 g) een goed doel.</p>
+</div>
+<div class="c" id="v" hidden>
+<h2>Voorbeelddag</h2>
+<p class="sm" style="margin:0 0 4px">Een voorstel waarmee je je doel haalt, verdeeld over ontbijt, lunch, avondeten en tussendoortjes.</p>
+<div id="vd" aria-live="polite"></div>
+<button type="button" id="nb">Nieuw voorstel</button>
+<p class="sm">Gebaseerd op gemiddelde voedingswaarden (o.a. Voedingscentrum), afgerond. Het merk en de bereiding kunnen afwijken; kijk bij twijfel op het etiket. Past binnen een gezond eetpatroon: elke dag groente en fruit erbij.</p>
+</div>
+<div class="c"><h2>Hoeveel eiwit zit hierin?</h2><div class="wrap" id="f"></div>
+<p class="sm">Richtwaarden; verschilt per merk en bereiding.</p></div>
+<p class="sm">Algemene voedingsinformatie, geen persoonlijk dieetadvies. Heb je nierproblemen of een medisch dieet? Overleg eerst met je huisarts of diëtist.</p>
+<script>
+var F=[["Kipfilet, 100 g gebakken","±30 g"],["Magere kwark, 150 g","±13 g"],["Eieren, 2 stuks gekookt","±12 g"],["Tonijn uit blik, 1 blikje","±20–25 g"],["Tofu of tempeh, 100 g","±12–19 g"],["Linzen, 150 g gekookt","±13 g"],["Kaas 30+, 1 plak van 20 g","±6 g"],["Halfvolle melk, 1 glas (250 ml)","±8–9 g"],["Brood, 2 sneden volkoren","±8 g"],["Ongezouten noten, 25 g","±5–6 g"]];
+document.getElementById("f").innerHTML=F.map(function(x){return '<div class="r"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join("");
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function Fx(t,p){return{t:t,p:p}}
+function Sc(fn,per,min,max){return{fn:fn,per:per,min:min,max:max,u:min}}
+function eggs(u){return u==1?"1 gekookt ei":u+" gekookte eieren"}
+function kaas(u){return u+(u==1?" plak":" plakken")+" kaas 30+ (20 g per plak)"}
+var BR=[
+function(){return{fx:[Fx("40 g havermout",5),Fx("1 stuk fruit",1)],sc:Sc(function(u){return"Magere kwark, "+u*50+" g"},4.2,3,8)}},
+function(){return{fx:[Fx("2 sneden volkorenbrood",7.8),Fx("Tomaat of komkommer erbij",0)],sc:Sc(eggs,6.2,1,4)}},
+function(){return{fx:[Fx("2 sneden volkorenbrood",7.8),Fx("1 glas halfvolle melk (150 ml)",5.1)],sc:Sc(kaas,6.4,1,4)}}];
+var LU=[
+function(){var b=Math.random()<.5;return{fx:[Fx("2 sneden volkorenbrood",7.8),Fx("1 glas halfvolle melk (250 ml)",8.5),Fx("Sla, tomaat of komkommer",0)],sc:b?Sc(kaas,6.4,1,4):Sc(eggs,6.2,1,3)}},
+function(){return{fx:[Fx("Salade met sla, tomaat en komkommer",1.5),Fx("2 sneden volkorenbrood",7.8)],sc:Sc(function(u){return"Tonijn uit blik (uitgelekt), "+u*40+" g"},10,2,4)}},
+function(){return{fx:[Fx("1 snee volkorenbrood",3.9),Fx("30 g fetakaas",5),Fx("Groenten of rauwkost",1.5)],sc:Sc(function(u){return"Linzen of kikkererwten (gekookt), "+u+" opscheplepels"},5.3,3,7)}},
+function(){return{fx:[Fx("2 sneden volkorenbrood",7.8),Fx("Sla en tomaat",1)],sc:Sc(function(u){return"Kipfilet (bereid), "+u*25+" g"},7.7,3,7)}}];
+var DI=[
+function(){return{fx:[Fx("2 gekookte aardappelen",2),Fx("2 opscheplepels groente",2)],sc:Sc(function(u){return"Kipfilet (bereid), "+u*25+" g"},7.7,4,8)}},
+function(){return{fx:[Fx("2 opscheplepels rijst",3),Fx("2 opscheplepels groente",2)],sc:Sc(function(u){return"Kabeljauw (gekookt), "+u*25+" g"},5.8,4,8)}},
+function(){return{fx:[Fx("2 gekookte aardappelen",2),Fx("2 opscheplepels groente",2)],sc:Sc(function(u){return"Zalm (rauw gewicht), "+u*25+" g"},5,4,7)}},
+function(){return{fx:[Fx("2 opscheplepels rijst",3),Fx("2 opscheplepels groente",2)],sc:Sc(function(u){return"Tofu naturel, "+u*50+" g"},6,3,6)}},
+function(){return{fx:[Fx("2 gekookte aardappelen",2),Fx("2 opscheplepels groente",2),Fx("Sla",0)],sc:Sc(function(u){return u+(u==1?" plantaardige burger":" plantaardige burgers")+" (75 g per stuk)"},13.3,1,3)}},
+function(){return{fx:[Fx("2 sneden volkorenbrood",7.8),Fx("2 opscheplepels groente",2)],sc:Sc(function(u){return"Omelet van "+u+" eieren"},7.2,2,5)}},
+function(){return{fx:[Fx("2 opscheplepels rijst",3),Fx("2 opscheplepels groente",2)],sc:Sc(function(u){return"Linzenstoof met "+u+" opscheplepels linzen"},5.3,4,10)}}];
+var SN=[Fx("Handje ongezouten noten (25 g)",5.5),Fx("Schaaltje magere kwark (150 g)",12.6),Fx("1 gekookt ei",6.2),Fx("1 glas halfvolle melk (250 ml)",8.5),Fx("2 plakken kaas 30+ (20 g per plak)",12.8),Fx("Magere kwark (150 g) met een handje noten (25 g)",18.1)];
+function mp(m){var s=0;m.fx.forEach(function(x){s+=x.p});return s+m.sc.u*m.sc.per}
+function build(lo,hi){
+var T=(lo+hi)/2,ms=[["Ontbijt",pick(BR)(),.25],["Lunch",pick(LU)(),.25],["Avondeten",pick(DI)(),.33]],sn=[],rem=T*.17,i;
+ms.forEach(function(m){var f=0,s=m[1].sc;m[1].fx.forEach(function(x){f+=x.p});s.u=Math.max(s.min,Math.min(s.max,Math.round((T*m[2]-f)/s.per)))});
+while(rem>5&&sn.length<3){var c=SN.filter(function(x){return x.p<=rem+3&&sn.indexOf(x)<0});if(!c.length)break;var x=pick(c);sn.push(x);rem-=x.p}
+function tot(){var t=0;ms.forEach(function(m){t+=mp(m[1])});sn.forEach(function(x){t+=x.p});return t}
+for(i=0;i<60;i++){var t=tot();if(t>=lo&&t<=hi)break;
+if(t<lo){var o=ms.filter(function(m){return m[1].sc.u<m[1].sc.max});if(o.length)pick(o)[1].sc.u++;else if(sn.length<4){var e=SN.filter(function(x){return sn.indexOf(x)<0});if(!e.length)break;sn.push(pick(e))}else break}
+else{var o2=ms.filter(function(m){return m[1].sc.u>m[1].sc.min});if(o2.length)pick(o2)[1].sc.u--;else if(sn.length)sn.pop();else break}}
+return{ms:ms,sn:sn,tot:tot()}}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function show(lo,hi){var b=null,k;
+for(k=0;k<80;k++){var r=build(lo,hi);if(!b||Math.abs(r.tot-(lo+hi)/2)<Math.abs(b.tot-(lo+hi)/2))b=r;if(r.tot>=lo&&r.tot<=hi)break}
+var h="";
+b.ms.forEach(function(m){var o=m[1],it=o.fx.filter(function(x){return x.p>=0}).map(function(x){return x.t});
+h+='<div class="mh"><b>'+m[0]+'</b><span>±'+Math.round(mp(o))+' g eiwit</span></div><ul><li>'+esc(o.sc.fn(o.sc.u))+'</li>'+it.map(function(t){return'<li>'+esc(t)+'</li>'}).join("")+'</ul>'});
+var sp=0;b.sn.forEach(function(x){sp+=x.p});
+h+='<div class="mh"><b>Tussendoortjes</b><span>±'+Math.round(sp)+' g eiwit</span></div><ul>'+(b.sn.length?b.sn.map(function(x){return'<li>'+esc(x.t)+'</li>'}).join(""):'<li>Niet nodig: je zit al op doel</li>')+'</ul>';
+h+='<div class="tot">Totaal: ongeveer '+Math.round(b.tot)+' g eiwit (doel '+Math.round(lo)+' – '+Math.round(hi)+' g)</div>';
+document.getElementById("vd").innerHTML=h}
+function u(){var w=parseFloat(document.getElementById("w").value),o=document.getElementById("o"),v=document.getElementById("v");
+if(!(w>=30&&w<=250)){o.hidden=true;v.hidden=true;return}
+var g=document.getElementById("g").value.split(",").map(Number),lo=Math.round(w*g[0]),hi=Math.round(w*g[1]);
+document.getElementById("d").textContent=lo+" – "+hi+" g eiwit per dag";
+document.getElementById("dn").textContent=g[0].toString().replace(".",",")+" – "+g[1].toString().replace(".",",")+" g per kg lichaamsgewicht";
+document.getElementById("m").textContent=Math.max(20,Math.round(w*0.3))+" – "+Math.max(25,Math.round(w*0.4))+" g";
+o.hidden=false;v.hidden=false;show(lo,hi)}
+document.getElementById("w").addEventListener("input",u);document.getElementById("g").addEventListener("change",u);document.getElementById("nb").addEventListener("click",u);
+</script></main></body></html>
